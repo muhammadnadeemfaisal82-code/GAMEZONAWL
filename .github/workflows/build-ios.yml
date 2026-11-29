@@ -30,7 +30,7 @@ jobs:
           fi
           npx cap sync ios
 
-      - name: Force iOS 15.0 in Podfile & Install Pods
+      - name: Configure Podfile & Install Pods
         run: |
           if [ -f "ios/App/Podfile" ]; then
             node -e '
@@ -57,6 +57,8 @@ jobs:
             CODE_SIGNING_REQUIRED=NO
             CODE_SIGN_IDENTITY=""
             AD_HOC_CODE_SIGNING_ALLOWED=YES
+            ENABLE_MODULE_VERIFIER=NO
+            CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES=YES
             archive
           )
           if [ -n "$WORKSPACE_PATH" ]; then
