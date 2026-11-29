@@ -40,7 +40,7 @@ jobs:
               lines = lines.map(l => l.trim().startsWith("platform :ios") ? "platform :ios, \x2715.0\x27" : l);
               fs.writeFileSync(p, lines.join("\n"));
             '
-            cd ios/App && pod install --repo-update
+            (cd ios/App && pod install --repo-update)
           fi
 
       - name: Build Xcode Archive (Unsigned)
@@ -52,6 +52,7 @@ jobs:
             -configuration Release
             -sdk iphoneos
             -archivePath "$RUNNER_TEMP/GameZonAwl.xcarchive"
+            -derivedDataPath "$RUNNER_TEMP/DerivedData"
             CODE_SIGNING_ALLOWED=NO
             CODE_SIGNING_REQUIRED=NO
             CODE_SIGN_IDENTITY=""
@@ -60,16 +61,17 @@ jobs:
           )
           if [ -n "$WORKSPACE_PATH" ]; then
             SCHEME_NAME=$(xcodebuild -list -workspace "$WORKSPACE_PATH" -json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log((d.workspace && d.workspace.schemes && d.workspace.schemes[0]) || 'App');")
-            xcodebuild -workspace "$WORKSPACE_PATH" -scheme "$SCHEME_NAME" "${BUILD_ARGS[@]}" | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning:.*failed|Command PhaseScriptExecution|ARCHIVE FAILED" -C 3 || true
-            test -d "$RUNNER_TEMP/GameZonAwl.xcarchive"
+            echo "Building workspace: $WORKSPACE_PATH with scheme: $SCHEME_NAME"
+            xcodebuild -workspace "$WORKSPACE_PATH" -scheme "$SCHEME_NAME" "${BUILD_ARGS[@]}" | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|ARCHIVE FAILED" -C 3 || true
           elif [ -n "$PROJECT_PATH" ]; then
             SCHEME_NAME=$(xcodebuild -list -project "$PROJECT_PATH" -json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log((d.project && d.project.schemes && d.project.schemes[0]) || 'App');")
-            xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME_NAME" "${BUILD_ARGS[@]}" | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning:.*failed|Command PhaseScriptExecution|ARCHIVE FAILED" -C 3 || true
-            test -d "$RUNNER_TEMP/GameZonAwl.xcarchive"
+            echo "Building project: $PROJECT_PATH with scheme: $SCHEME_NAME"
+            xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME_NAME" "${BUILD_ARGS[@]}" | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|ARCHIVE FAILED" -C 3 || true
           else
             echo "No Xcode workspace or project found."
             exit 1
           fi
+          test -d "$RUNNER_TEMP/GameZonAwl.xcarchive"
 
       - name: Package Unsigned App Bundle & Upload Artifact
         run: |
