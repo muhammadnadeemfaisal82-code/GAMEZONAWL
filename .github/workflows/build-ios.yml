@@ -30,7 +30,7 @@ jobs:
           fi
           npx cap sync ios
 
-      - name: Configure Podfile & Install Pods
+      - name: Force iOS 15.0 in Podfile & Install Pods
         run: |
           if [ -f "ios/App/Podfile" ]; then
             node -e '
@@ -48,10 +48,9 @@ jobs:
           set -o pipefail
           WORKSPACE_PATH=$(find ios -name "*.xcworkspace" | head -n 1)
           PROJECT_PATH=$(find ios -name "*.xcodeproj" | head -n 1)
-          BUILD_ARGS=(
+          COMMON_ARGS=(
             -configuration Release
             -sdk iphoneos
-            -archivePath "$RUNNER_TEMP/GameZonAwl.xcarchive"
             -derivedDataPath "$RUNNER_TEMP/DerivedData"
             CODE_SIGNING_ALLOWED=NO
             CODE_SIGNING_REQUIRED=NO
@@ -59,16 +58,17 @@ jobs:
             AD_HOC_CODE_SIGNING_ALLOWED=YES
             ENABLE_MODULE_VERIFIER=NO
             CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES=YES
-            archive
           )
           if [ -n "$WORKSPACE_PATH" ]; then
             SCHEME_NAME=$(xcodebuild -list -workspace "$WORKSPACE_PATH" -json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log((d.workspace && d.workspace.schemes && d.workspace.schemes[0]) || 'App');")
-            echo "Building workspace: $WORKSPACE_PATH with scheme: $SCHEME_NAME"
-            xcodebuild -workspace "$WORKSPACE_PATH" -scheme "$SCHEME_NAME" "${BUILD_ARGS[@]}" | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|ARCHIVE FAILED" -C 3 || true
+            echo "Building & archiving workspace: $WORKSPACE_PATH with scheme: $SCHEME_NAME"
+            xcodebuild -workspace "$WORKSPACE_PATH" -scheme "$SCHEME_NAME" "${COMMON_ARGS[@]}" build | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|BUILD FAILED" -C 3 || true
+            xcodebuild -workspace "$WORKSPACE_PATH" -scheme "$SCHEME_NAME" "${COMMON_ARGS[@]}" -archivePath "$RUNNER_TEMP/GameZonAwl.xcarchive" archive | tee -a "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|ARCHIVE FAILED" -C 3 || true
           elif [ -n "$PROJECT_PATH" ]; then
             SCHEME_NAME=$(xcodebuild -list -project "$PROJECT_PATH" -json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log((d.project && d.project.schemes && d.project.schemes[0]) || 'App');")
-            echo "Building project: $PROJECT_PATH with scheme: $SCHEME_NAME"
-            xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME_NAME" "${BUILD_ARGS[@]}" | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|ARCHIVE FAILED" -C 3 || true
+            echo "Building & archiving project: $PROJECT_PATH with scheme: $SCHEME_NAME"
+            xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME_NAME" "${COMMON_ARGS[@]}" build | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|BUILD FAILED" -C 3 || true
+            xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME_NAME" "${COMMON_ARGS[@]}" -archivePath "$RUNNER_TEMP/GameZonAwl.xcarchive" archive | tee -a "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|ARCHIVE FAILED" -C 3 || true
           else
             echo "No Xcode workspace or project found."
             exit 1
