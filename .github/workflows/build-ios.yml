@@ -17,5 +17,55 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install Dependencies & Generate Xcode Project
+      - name: Install Dependencies
         run: npm install --legacy-peer-deps
+
+      - name: Prepare & Sync Capacitor iOS
+        run: |
+          if [ ! -d "ios" ]; then
+            npx cap add ios
+          fi
+          if [ -f "scripts/apply-ios-overrides.mjs" ]; then
+            node scripts/apply-ios-overrides.mjs || true
+          fi
+          npx cap sync ios
+
+      - name: Install CocoaPods (if Podfile exists)
+        run: |
+          if [ -f "ios/App/Podfile" ]; then
+            cd ios/App && pod install --repo-update
+          fi
+
+      - name: Build Xcode Archive (Unsigned)
+        run: |
+          WORKSPACE_PATH=$(find ios -name "*.xcworkspace" | head -n 1)
+          PROJECT_PATH=$(find ios -name "*.xcodeproj" | head -n 1)
+          if [ -n "$WORKSPACE_PATH" ]; then
+            SCHEME_NAME=$(xcodebuild -list -workspace "$WORKSPACE_PATH" -json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log((d.workspace && d.workspace.schemes && d.workspace.schemes[0]) || 'App');")
+            xcodebuild -workspace "$WORKSPACE_PATH" -scheme "$SCHEME_NAME" -configuration Release -sdk iphoneos -archivePath "$RUNNER_TEMP/GameZonAwl.xcarchive" CODE_SIGNING_ALLOWED=NO archive
+          elif [ -n "$PROJECT_PATH" ]; then
+            SCHEME_NAME=$(xcodebuild -list -project "$PROJECT_PATH" -json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log((d.project && d.project.schemes && d.project.schemes[0]) || 'App');")
+            xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME_NAME" -configuration Release -sdk iphoneos -archivePath "$RUNNER_TEMP/GameZonAwl.xcarchive" CODE_SIGNING_ALLOWED=NO archive
+          else
+            echo "No Xcode workspace or project found."
+            exit 1
+          fi
+
+      - name: Package Unsigned App Bundle & Upload Artifact
+        run: |
+          mkdir -p "$RUNNER_TEMP/ios-artifact"
+          cp -R "$RUNNER_TEMP/GameZonAwl.xcarchive" "$RUNNER_TEMP/ios-artifact/"
+          APP_PATH=$(find "$RUNNER_TEMP/GameZonAwl.xcarchive/Products/Applications" -name "*.app" | head -n 1)
+          if [ -n "$APP_PATH" ]; then
+            mkdir -p "$RUNNER_TEMP/ios-artifact/Payload"
+            cp -R "$APP_PATH" "$RUNNER_TEMP/ios-artifact/Payload/"
+            (cd "$RUNNER_TEMP/ios-artifact" && zip -r "$RUNNER_TEMP/GameZonAwl-unsigned-ipa.zip" Payload GameZonAwl.xcarchive)
+          else
+            (cd "$RUNNER_TEMP/ios-artifact" && zip -r "$RUNNER_TEMP/GameZonAwl-unsigned-ipa.zip" GameZonAwl.xcarchive)
+          fi
+
+      - name: Upload iOS Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameZonAwl-iOS-Build
+          path: ${{ runner.temp }}/GameZonAwl-unsigned-ipa.zip
