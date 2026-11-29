@@ -28,17 +28,27 @@ jobs:
           if [ -f "scripts/apply-ios-overrides.mjs" ]; then
             node scripts/apply-ios-overrides.mjs || true
           fi
+          npx cap sync ios || true
           if [ -f "ios/App/Podfile" ]; then
             node -e '
               const fs = require("fs");
               const p = "ios/App/Podfile";
               let s = fs.readFileSync(p, "utf8");
-              s = s.replace(/platform :ios,\s*[\x27"][^\x27"]+[\x27"]/, "platform :ios, \x2714.0\x27");
+              s = s.replace(/platform :ios,\s*[\x27"][^\x27"]+[\x27"]/, "platform :ios, \x2715.0\x27");
               if (!s.includes("IPHONEOS_DEPLOYMENT_TARGET")) {
-                s += "\npost_install do |installer|\n  installer.pods_project.targets.each do |t|\n    t.build_configurations.each do |c|\n      c.build_settings[\x27IPHONEOS_DEPLOYMENT_TARGET\x27] = \x2714.0\x27\n    end\n  end\nend\n";
+                s += "\npost_install do |installer|\n  installer.pods_project.targets.each do |t|\n    t.build_configurations.each do |c|\n      c.build_settings[\x27IPHONEOS_DEPLOYMENT_TARGET\x27] = \x2715.0\x27\n    end\n  end\nend\n";
               } else {
-                s = s.replace(/IPHONEOS_DEPLOYMENT_TARGET\x27\]\s*=\s*[\x27"][^\x27"]+[\x27"]/g, "IPHONEOS_DEPLOYMENT_TARGET\x27] = \x2714.0\x27");
+                s = s.replace(/IPHONEOS_DEPLOYMENT_TARGET\x27\]\s*=\s*[\x27"][^\x27"]+[\x27"]/g, "IPHONEOS_DEPLOYMENT_TARGET\x27] = \x2715.0\x27");
               }
+              fs.writeFileSync(p, s);
+            '
+          fi
+          if [ -f "ios/App/project.pbxproj" ]; then
+            node -e '
+              const fs = require("fs");
+              const p = "ios/App/project.pbxproj";
+              let s = fs.readFileSync(p, "utf8");
+              s = s.replace(/IPHONEOS_DEPLOYMENT_TARGET = [^;]+;/g, "IPHONEOS_DEPLOYMENT_TARGET = 15.0;");
               fs.writeFileSync(p, s);
             '
           fi
