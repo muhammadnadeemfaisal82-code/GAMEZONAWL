@@ -30,20 +30,29 @@ jobs:
           fi
           npx cap sync ios
 
-      - name: Force iOS 15.0 in Podfile & Install Pods
+      - name: Configure Podfile & Install Pods
         run: |
           if [ -f "ios/App/Podfile" ]; then
             node -e '
               const fs = require("fs");
               const p = "ios/App/Podfile";
-              let lines = fs.readFileSync(p, "utf8").split("\n");
-              lines = lines.map(l => l.trim().startsWith("platform :ios") ? "platform :ios, \x2715.0\x27" : l);
-              fs.writeFileSync(p, lines.join("\n"));
+              let content = fs.readFileSync(p, "utf8");
+              content = content
+                .split("\n")
+                .map(l => l.trim().startsWith("platform :ios") ? "platform :ios, \x2715.0\x27" : l)
+                .join("\n");
+              if (!content.includes("pod \x27Capacitor\x27") && content.includes("target \x27App\x27 do")) {
+                content = content.replace(
+                  /target \x27App\x27 do\n/,
+                  "target \x27App\x27 do\n  pod \x27Capacitor\x27, :path => \x27../../node_modules/@capacitor/ios\x27\n  pod \x27CapacitorCordova\x27, :path => \x27../../node_modules/@capacitor/ios\x27\n"
+                );
+              }
+              fs.writeFileSync(p, content);
             '
             (cd ios/App && pod install --repo-update)
           fi
 
-      - name: Build Xcode Archive (Unsigned)
+      - name: Resolve Dependencies & Build Xcode Archive (Unsigned)
         run: |
           set -o pipefail
           WORKSPACE_PATH=$(find ios -name "*.xcworkspace" | head -n 1)
@@ -61,14 +70,12 @@ jobs:
           )
           if [ -n "$WORKSPACE_PATH" ]; then
             SCHEME_NAME=$(xcodebuild -list -workspace "$WORKSPACE_PATH" -json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log((d.workspace && d.workspace.schemes && d.workspace.schemes[0]) || 'App');")
-            echo "Building & archiving workspace: $WORKSPACE_PATH with scheme: $SCHEME_NAME"
-            xcodebuild -workspace "$WORKSPACE_PATH" -scheme "$SCHEME_NAME" "${COMMON_ARGS[@]}" build | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|BUILD FAILED" -C 3 || true
-            xcodebuild -workspace "$WORKSPACE_PATH" -scheme "$SCHEME_NAME" "${COMMON_ARGS[@]}" -archivePath "$RUNNER_TEMP/GameZonAwl.xcarchive" archive | tee -a "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|ARCHIVE FAILED" -C 3 || true
+            xcodebuild -workspace "$WORKSPACE_PATH" -scheme "$SCHEME_NAME" -derivedDataPath "$RUNNER_TEMP/DerivedData" -resolvePackageDependencies || true
+            xcodebuild -workspace "$WORKSPACE_PATH" -scheme "$SCHEME_NAME" "${COMMON_ARGS[@]}" -archivePath "$RUNNER_TEMP/GameZonAwl.xcarchive" archive | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|ARCHIVE FAILED" -C 3 || true
           elif [ -n "$PROJECT_PATH" ]; then
             SCHEME_NAME=$(xcodebuild -list -project "$PROJECT_PATH" -json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log((d.project && d.project.schemes && d.project.schemes[0]) || 'App');")
-            echo "Building & archiving project: $PROJECT_PATH with scheme: $SCHEME_NAME"
-            xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME_NAME" "${COMMON_ARGS[@]}" build | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|BUILD FAILED" -C 3 || true
-            xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME_NAME" "${COMMON_ARGS[@]}" -archivePath "$RUNNER_TEMP/GameZonAwl.xcarchive" archive | tee -a "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|ARCHIVE FAILED" -C 3 || true
+            xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME_NAME" -derivedDataPath "$RUNNER_TEMP/DerivedData" -resolvePackageDependencies || true
+            xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME_NAME" "${COMMON_ARGS[@]}" -archivePath "$RUNNER_TEMP/GameZonAwl.xcarchive" archive | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|Unable to resolve module|ARCHIVE FAILED" -C 3 || true
           else
             echo "No Xcode workspace or project found."
             exit 1
