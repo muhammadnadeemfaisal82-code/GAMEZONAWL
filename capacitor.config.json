@@ -1,0 +1,45 @@
+{
+  "appId": "org.allworldleague.gamezone",
+  "appName": "All World League Game Zone",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#070b14",
+  "server": {
+    "iosScheme": "https",
+    "hostname": "gamezone.allworldleague.org",
+    "url": "https://allworldleague.org/game-zone",
+    "allowNavigation": [
+      "allworldleague.org",
+      "*.allworldleague.org",
+      "allworldleague.com",
+      "*.allworldleague.com"
+    ]
+  },
+  "ios": {
+    "backgroundColor": "#070b14",
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "scrollEnabled": false,
+    "appendUserAgent": "AWLGameZoneiOS/1.0"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1800,
+      "launchAutoHide": true,
+      "backgroundColor": "#070b14",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "overlaysWebView": true
+    },
+    "UnityAds": {
+      "platform": "ios",
+      "gameId": "800459300",
+      "rewardedPlacementId": "BP_Rewarded_iOS",
+      "interstitialPlacementId": "BP_Interstitial_iOS",
+      "bannerPlacementId": "BP_Banner_iOS",
+      "testMode": false
+    }
+  }
+}

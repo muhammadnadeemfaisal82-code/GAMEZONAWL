@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDisplayName</key>
+  <string>All World League Game Zone</string>
+  <key>CFBundleIdentifier</key>
+  <string>org.allworldleague.gamezone</string>
+  <key>UnityAdsGameId</key>
+  <string>800459300</string>
+  <key>UnityAdsPlatform</key>
+  <string>iOS</string>
+  <key>UnityAdsRewardedPlacementId</key>
+  <string>BP_Rewarded_iOS</string>
+  <key>UnityAdsInterstitialPlacementId</key>
+  <string>BP_Interstitial_iOS</string>
+  <key>UnityAdsBannerPlacementId</key>
+  <string>BP_Banner_iOS</string>
+  <key>NSUserTrackingUsageDescription</key>
+  <string>Allows All World League Game Zone to deliver relevant gaming rewards and ad experiences on iOS.</string>
+</dict>
+</plist>

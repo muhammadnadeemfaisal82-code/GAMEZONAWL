@@ -1,0 +1,26 @@
+{
+  "name": "awl-gamezone-ios",
+  "version": "1.0.0",
+  "description": "All World League Game Zone — Dedicated iOS App Store Project (Capacitor + Unity Ads iOS)",
+  "private": true,
+  "scripts": {
+    "cap:add": "npx cap add ios",
+    "cap:sync": "npx cap sync ios",
+    "cap:open": "npx cap open ios",
+    "ios:apply-overrides": "node scripts/apply-ios-overrides.mjs",
+    "ios:prepare": "npm run cap:sync && npm run ios:apply-overrides"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "^6.0.0",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/browser": "^6.0.3",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0",
+    "@capacitor/network": "^6.0.3",
+    "@capacitor/splash-screen": "^6.0.3",
+    "@capacitor/status-bar": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070b14" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>All World League — Game Zone</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="bg-orb bg-orb-cyan" aria-hidden="true"></div>
+    <div class="bg-orb bg-orb-gold" aria-hidden="true"></div>
+
+    <!-- Branded Splash & Boot Screen -->
+    <main id="splash-screen" class="screen active" role="status" aria-live="polite">
+      <div class="crest-ring">
+        <div class="crest-inner">
+          <svg viewBox="0 0 64 64" class="crest-icon" aria-hidden="true">
+            <defs>
+              <linearGradient id="awlGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="55%" stop-color="#f59e0b" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="28" fill="none" stroke="url(#awlGrad)" stroke-width="3" />
+            <path
+              d="M21 26h22c4 0 7 3 7 7v5c0 4-3 7-6 7-2 0-3-1-5-3l-2-2H27l-2 2c-2 2-3 3-5 3-3 0-6-3-6-7v-5c0-4 3-7 7-7z"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="2.6"
+              stroke-linejoin="round"
+            />
+            <path d="M24 31v6M21 34h6" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="40" cy="32.5" r="1.8" fill="#fbbf24" />
+            <circle cx="43.5" cy="35.5" r="1.8" fill="#34d399" />
+          </svg>
+        </div>
+      </div>
+
+      <p class="eyebrow">ALL WORLD LEAGUE OFFICIAL ESPORTS</p>
+      <h1 class="brand-title">All World League</h1>
+      <div class="zone-badge">GAME ZONE · 9 ARENA GAMES</div>
+
+      <div class="loader-wrap" aria-label="Loading Game Zone">
+        <div class="loader-track">
+          <div id="loader-fill" class="loader-fill"></div>
+        </div>
+        <p id="loader-status" class="loader-status">
+          Initializing 60FPS Arena &amp; Connecting to Game Zone...
+        </p>
+      </div>
+
+      <div class="game-pills" aria-hidden="true">
+        <span>Snooker 3D</span>
+        <span>Ludo Royale</span>
+        <span>Chess Pro</span>
+        <span>Carrom</span>
+        <span>650-Stage Sniper</span>
+        <span>Pro Boxing</span>
+        <span>9 &amp; 12 Tehni</span>
+      </div>
+    </main>
+
+    <!-- Gamer-Styled Offline Fallback Screen -->
+    <section id="offline-screen" class="screen" aria-hidden="true">
+      <div class="offline-card">
+        <div class="signal-badge">
+          <span class="signal-dot"></span>
+          <span>CONNECTION INTERRUPTED</span>
+        </div>
+
+        <h2 class="offline-title">You Are Offline</h2>
+        <p class="offline-subtitle">
+          All World League Game Zone requires an active internet connection to sync live arenas,
+          leaderboards, and reward progress. Your saved local scores remain safely stored on your device.
+        </p>
+        <p class="offline-urdu" dir="rtl">
+          انٹرنیٹ کنکشن منقطع ہو گیا ہے۔ گیم زون دوبارہ کھولنے کے لیے نیچے بٹن دبائیں۔
+        </p>
+
+        <div class="offline-actions">
+          <button id="retry-btn" type="button" class="btn-primary">
+            <span id="retry-label">Retry Connection</span>
+          </button>
+          <button id="exit-offline-btn" type="button" class="btn-secondary">
+            Exit Game Zone
+          </button>
+        </div>
+
+        <p id="offline-hint" class="offline-hint">Target: https://allworldleague.org/game-zone</p>
+      </div>
+    </section>
+
+    <!-- Smart Back-Button Exit Confirmation Dialog -->
+    <div id="exit-dialog" class="dialog-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
+      <div class="dialog-card">
+        <h3 class="dialog-title">Exit Game Zone?</h3>
+        <p class="dialog-body">
+          Do you want to exit the All World League Game Zone?
+        </p>
+        <div class="dialog-actions">
+          <button id="stay-btn" type="button" class="btn-secondary">Stay &amp; Play</button>
+          <button id="confirm-exit-btn" type="button" class="btn-danger">Exit App</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
