@@ -28,20 +28,18 @@ jobs:
           if [ -f "scripts/apply-ios-overrides.mjs" ]; then
             node scripts/apply-ios-overrides.mjs || true
           fi
+          npx cap sync ios
+
+      - name: Force iOS 15.0 in Podfile & Install Pods
+        run: |
           if [ -f "ios/App/Podfile" ]; then
             node -e '
               const fs = require("fs");
               const p = "ios/App/Podfile";
               let lines = fs.readFileSync(p, "utf8").split("\n");
-              lines = lines.map(l => l.includes("platform :ios") ? "platform :ios, \x2715.0\x27" : l);
+              lines = lines.map(l => l.trim().startsWith("platform :ios") ? "platform :ios, \x2715.0\x27" : l);
               fs.writeFileSync(p, lines.join("\n"));
             '
-          fi
-          npx cap sync ios
-
-      - name: Install CocoaPods (if Podfile exists)
-        run: |
-          if [ -f "ios/App/Podfile" ]; then
             cd ios/App && pod install --repo-update
           fi
 
