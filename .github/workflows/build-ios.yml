@@ -45,14 +45,27 @@ jobs:
 
       - name: Build Xcode Archive (Unsigned)
         run: |
+          set -o pipefail
           WORKSPACE_PATH=$(find ios -name "*.xcworkspace" | head -n 1)
           PROJECT_PATH=$(find ios -name "*.xcodeproj" | head -n 1)
+          BUILD_ARGS=(
+            -configuration Release
+            -sdk iphoneos
+            -archivePath "$RUNNER_TEMP/GameZonAwl.xcarchive"
+            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_REQUIRED=NO
+            CODE_SIGN_IDENTITY=""
+            AD_HOC_CODE_SIGNING_ALLOWED=YES
+            archive
+          )
           if [ -n "$WORKSPACE_PATH" ]; then
             SCHEME_NAME=$(xcodebuild -list -workspace "$WORKSPACE_PATH" -json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log((d.workspace && d.workspace.schemes && d.workspace.schemes[0]) || 'App');")
-            xcodebuild -workspace "$WORKSPACE_PATH" -scheme "$SCHEME_NAME" -configuration Release -sdk iphoneos -archivePath "$RUNNER_TEMP/GameZonAwl.xcarchive" CODE_SIGNING_ALLOWED=NO archive
+            xcodebuild -workspace "$WORKSPACE_PATH" -scheme "$SCHEME_NAME" "${BUILD_ARGS[@]}" | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning:.*failed|Command PhaseScriptExecution|ARCHIVE FAILED" -C 3 || true
+            test -d "$RUNNER_TEMP/GameZonAwl.xcarchive"
           elif [ -n "$PROJECT_PATH" ]; then
             SCHEME_NAME=$(xcodebuild -list -project "$PROJECT_PATH" -json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log((d.project && d.project.schemes && d.project.schemes[0]) || 'App');")
-            xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME_NAME" -configuration Release -sdk iphoneos -archivePath "$RUNNER_TEMP/GameZonAwl.xcarchive" CODE_SIGNING_ALLOWED=NO archive
+            xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME_NAME" "${BUILD_ARGS[@]}" | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning:.*failed|Command PhaseScriptExecution|ARCHIVE FAILED" -C 3 || true
+            test -d "$RUNNER_TEMP/GameZonAwl.xcarchive"
           else
             echo "No Xcode workspace or project found."
             exit 1
